@@ -1,18 +1,23 @@
 # NordLab CMS · WordPress + NordLab Sentiment
 
-Projecte del mòdul 0376 (ASIXc 2nC, ITB) · Josué Amador, Marc Balastegui, Victor Barreda.
+Projecte del mòdul 0376 (ASIXc 2nC, ITB) · Josué Amador, Marc Balastegui, Víctor Barreda.
 
 WordPress on-premise per a **NordLab Anàlisis Clínics** amb el plugin propi **NordLab Sentiment**:
-captura cada comentari nou del blog de salut, n'analitza el sentiment amb una IA local (Ollama)
+captura cada comentari nou del blog de salut, n'analitza el sentiment amb una IA local (Ollama, model gemma2:2b)
 i publica una resposta automàtica de màxim 200 caràcters.
 
-## Instal·lació ràpida (entorn de test)
+Imatge a Docker Hub: `vbarreda/nordlab-cms` (tags `1.0.0` i `latest`)
+
+## Instal·lació (entorn de test)
 ```
-cd test
+git clone https://github.com/ITB2526-VictorBarreda/nordlab_cms.git
+cd nordlab_cms/test
 cp .env.example .env
+nano .env
 docker compose up -d --build
 ```
-Obre `http://IP_DE_LA_VM`, instal·la WordPress i ves a **NordLab Sentiment → Configuració**.
+El contenidor `ollama-pull` descarrega el model indicat al `.env` i s'atura.
+Després obre `http://IP_DE_LA_VM`, instal·la WordPress i ves a **NordLab Sentiment → Configuració**.
 
 ## Ús del plugin
 1. Un visitant deixa un comentari a una entrada.
@@ -28,7 +33,5 @@ Obre `http://IP_DE_LA_VM`, instal·la WordPress i ves a **NordLab Sentiment → 
 | `plugin/nordlab-sentiment/` | Codi del plugin |
 | `mu-plugins/` | Activa el plugin automàticament |
 | `test/` | Docker Compose de test: nginx + wordpress + mariadb + ollama |
-| `prod/` | Producció HA: `vm1-db`, `vm2-vm3-web`, `vm4-lb-ia` |
-| `docs/` | Guia pas a pas i diagrames |
-
-Detall complet: [`docs/GUIA_PAS_A_PAS.md`](docs/GUIA_PAS_A_PAS.md)
+| `prod/` | Proposta d'alta disponibilitat (no desplegada) |
+| `docs/` | Diagrames de l'arquitectura |
