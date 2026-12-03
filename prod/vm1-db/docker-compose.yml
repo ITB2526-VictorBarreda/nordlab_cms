@@ -1,0 +1,38 @@
+# =============================================================================
+#  VM1 · nl-db · MariaDB PRINCIPAL (primary)
+#  Arrencar:  docker compose up -d   (amb el fitxer .env en aquesta carpeta)
+#
+#  - Activa el registre binari (binlog) perquè la rèplica de la VM4 copiï els canvis.
+#  - Crea l'usuari de replicació automàticament (variables MARIADB_REPLICATION_*).
+#  - El servidor NFS NO va en Docker: s'instal·la al sistema de la VM (veure GUIA).
+# =============================================================================
+name: nordlab-db
+
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    command:
+      - --server-id=1                 # identificador únic dins la replicació
+      - --log-bin                     # activa el binlog
+      - --log-basename=mariadb
+      - --binlog-format=ROW
+    environment:
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_REPLICATION_USER: ${DB_REPL_USER}
+      MARIADB_REPLICATION_PASSWORD: ${DB_REPL_PASSWORD}
+    ports:
+      - "${DB_IP}:3306:3306"          # només a la IP de la xarxa interna d'ISARD
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:
