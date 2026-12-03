@@ -1,0 +1,59 @@
+# =============================================================================
+#  NordLab · ALTA DISPONIBILITAT SIMPLIFICADA (mateixa VM que el test)
+#  S'afegeix al docker-compose.yml de test:
+#     docker compose -f docker-compose.yml -f docker-compose.ha.yml up -d
+#
+#  - 2 instàncies del CMS (wordpress i wordpress2) amb la nostra imatge.
+#  - nginx passa a ser BALANCEJADOR entre les dues.
+#  - Volum Docker compartit wp_uploads per als fitxers pujats.
+#  - Mateixes claus WP als dos nodes perquè la sessió no es perdi.
+# =============================================================================
+
+x-claus-wp: &claus-wp
+  WORDPRESS_AUTH_KEY: ${WP_AUTH_KEY:-nordlab-auth-key-canviar}
+  WORDPRESS_SECURE_AUTH_KEY: ${WP_SECURE_AUTH_KEY:-nordlab-secure-auth-key-canviar}
+  WORDPRESS_LOGGED_IN_KEY: ${WP_LOGGED_IN_KEY:-nordlab-logged-in-key-canviar}
+  WORDPRESS_NONCE_KEY: ${WP_NONCE_KEY:-nordlab-nonce-key-canviar}
+  WORDPRESS_AUTH_SALT: ${WP_AUTH_SALT:-nordlab-auth-salt-canviar}
+  WORDPRESS_SECURE_AUTH_SALT: ${WP_SECURE_AUTH_SALT:-nordlab-secure-auth-salt-canviar}
+  WORDPRESS_LOGGED_IN_SALT: ${WP_LOGGED_IN_SALT:-nordlab-logged-in-salt-canviar}
+  WORDPRESS_NONCE_SALT: ${WP_NONCE_SALT:-nordlab-nonce-salt-canviar}
+
+services:
+
+  wordpress:
+    hostname: nl-web1
+    environment:
+      <<: *claus-wp
+
+  # Segona instància del CMS: mateixa imatge, mateixa BBDD, mateix volum d'uploads.
+  wordpress2:
+    image: nordlab/nordlab-cms:1.0.0
+    hostname: nl-web2
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      ollama:
+        condition: service_healthy
+    environment:
+      <<: *claus-wp
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: ${DB_NAME}
+      WORDPRESS_DB_USER: ${DB_USER}
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD}
+      NLS_OLLAMA_URL: http://ollama:11434/api/generate
+      NLS_OLLAMA_MODEL: ${OLLAMA_MODEL}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+    volumes:
+      - wp_uploads:/var/www/html/wp-content/uploads
+    networks: [backend, frontend]
+
+  # nginx deixa de ser proxy simple i passa a balancejar entre els dos nodes.
+  nginx:
+    depends_on:
+      - wordpress
+      - wordpress2
+    volumes: !override
+      - ./nginx/lb.conf:/etc/nginx/conf.d/default.conf:ro
