@@ -1,3 +1,0 @@
-# /etc/exports de la VM1 (nl-db). Comparteix la carpeta d'uploads NOMÉS amb els dos nodes web.
-# Canvia les IPs per les de WEB1_IP i WEB2_IP. Després: sudo exportfs -ra
-/srv/nfs/uploads 192.168.50.12(rw,sync,no_subtree_check) 192.168.50.13(rw,sync,no_subtree_check)
