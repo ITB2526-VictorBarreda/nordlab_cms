@@ -33,7 +33,7 @@ function nls_defaults() {
 		'sentiments'       => 'alegria, malestar, neutralitat, enuig, sorpresa',
 		'fallback'         => 'neutralitat',
 		'api_url'          => getenv( 'NLS_OLLAMA_URL' ) ? getenv( 'NLS_OLLAMA_URL' ) : 'http://ollama:11434/api/generate',
-		'model'            => getenv( 'NLS_OLLAMA_MODEL' ) ? getenv( 'NLS_OLLAMA_MODEL' ) : 'qwen3:0.6b',
+		'model'            => getenv( 'NLS_OLLAMA_MODEL' ) ? getenv( 'NLS_OLLAMA_MODEL' ) : 'gemma2:2b',
 		'timeout'          => 120,
 		'no_think'         => 1,
 		'bot_name'         => 'Equip NordLab',
