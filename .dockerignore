@@ -1,0 +1,12 @@
+.git
+.gitignore
+**/.env
+**/*.env
+*.tar
+docs/
+test/
+prod/
+README.md
+**/*.save
+**/*.swp
+**/.DS_Store
