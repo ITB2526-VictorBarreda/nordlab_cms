@@ -35,7 +35,7 @@ COPY --chown=www-data:www-data mu-plugins/ /usr/src/wordpress/wp-content/mu-plug
 
 # Valors per defecte NO sensibles. Les contrasenyes NO van aquí: es passen amb el fitxer .env.
 ENV NLS_OLLAMA_URL=http://ollama:11434/api/generate \
-    NLS_OLLAMA_MODEL=qwen3:0.6b
+    NLS_OLLAMA_MODEL=gemma2:2b
 
 # A partir d'aquí el contenidor s'executa amb l'usuari sense privilegis www-data (no root).
 USER www-data
